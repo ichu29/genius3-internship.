@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Genius 3 Internship Status</title>
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f2f5;
+    padding: 20px;
+}
+h1 {
+    text-align: center;
+    color: #333;
+}
+form {
+    max-width: 500px;
+    margin: 20px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button:hover {
+    background: #0056b3;
+}
+.entries {
+    max-width: 600px;
+    margin: 20px auto;
+}
+.entry {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    box-shadow: 0 0 5px rgba(0,0,0,0.1);
+}
+.entry h3 {
+    margin: 0 0 5px 0;
+    color: #007bff;
+}
+.entry p {
+    margin: 0;
+    color: #555;
+}
+</style>
+</head>
+<body>
+
+<h1>Genius 3 Internship Status</h1>
+
+<form id="internForm">
+    <label for="name">Your Name:</label>
+    <input type="text" id="name" placeholder="Enter your name" required>
+    
+    <label for="status">Internship Status / Review:</label>
+    <textarea id="status" rows="4" placeholder="Write your status here..." required></textarea>
+    
+    <button type="submit">Submit</button>
+</form>
+
+<div class="entries" id="entriesContainer">
+    <!-- All entries will appear here -->
+</div>
+
+<script>
+// ====== 1. Initialize Firebase ======
+const firebaseConfig = {
+  apiKey: "AIzaSyChLGCPpfHkxeNCUNfYyG3LpJzO5qrfukc",
+  authDomain: "genius3-internship-dbd8e.firebaseapp.com",
+  databaseURL: "https://genius3-internship-dbd8e-default-rtdb.firebaseio.com",
+  projectId: "genius3-internship-dbd8e",
+  storageBucket: "genius3-internship-dbd8e.firebasestorage.app",
+  messagingSenderId: "466927824992",
+  appId: "1:466927824992:web:9efdd609f4b689f1821305"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// ====== 2. Submit form ======
+const form = document.getElementById('internForm');
+form.addEventListener('submit', e => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const status = document.getElementById('status').value.trim();
+
+    if(name && status){
+        const newEntryRef = db.ref('internship').push();
+        newEntryRef.set({name, status});
+        form.reset();
+    }
+});
+
+// ====== 3. Display entries live ======
+const entriesContainer = document.getElementById('entriesContainer');
+db.ref('internship').on('value', snapshot => {
+    entriesContainer.innerHTML = '';
+    const data = snapshot.val();
+    if(data){
+        Object.values(data).forEach(entry => {
+            const div = document.createElement('div');
+            div.className = 'entry';
+            div.innerHTML = `<h3>${entry.name}</h3><p>${entry.status}</p>`;
+            entriesContainer.appendChild(div);
+        });
+    }
+});
+</script>
+
+</body>
+</html>
